@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Compras - Panadería Lambda</title>
+    <link rel="stylesheet" href="../../assets/css/styles.css">
+    <style>
+        body {
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 260px;
+            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-header {
+            padding: 30px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .sidebar-menu {
+            flex: 1;
+            padding: 20px 0;
+            overflow-y: auto;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            color: white;
+            text-decoration: none;
+            transition: background 0.3s;
+        }
+
+        .menu-item:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .menu-item.active {
+            background: rgba(255,255,255,0.2);
+            border-left: 4px solid white;
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .header {
+            background: white;
+            padding: 20px 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+            background: #f5f7fa;
+        }
+
+        .compra-form-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .productos-selector {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .producto-search {
+            position: relative;
+            margin-bottom: 15px;
+        }
+
+        .producto-results {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            max-height: 300px;
+            overflow-y: auto;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            z-index: 100;
+            display: none;
+        }
+
+        .producto-results.active {
+            display: block;
+        }
+
+        .producto-result-item {
+            padding: 12px;
+            cursor: pointer;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .producto-result-item:hover {
+            background: #f8f9fa;
+        }
+
+        .carrito-compra {
+            margin-top: 20px;
+        }
+
+        .carrito-table {
+            width: 100%;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .carrito-table th {
+            background: #667eea;
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+
+        .carrito-table td {
+            padding: 12px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .carrito-table input[type="number"] {
+            width: 80px;
+            padding: 5px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        .btn-remove-item {
+            background: #ff4757;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .totales-compra {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .total-line {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .total-line.final {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+            padding-top: 10px;
+            border-top: 2px solid #ddd;
+        }
+
+        .historial-compras {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .compra-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .compra-card:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+
+        .compra-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .compra-folio {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .compra-total {
+            font-size: 20px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .empty-cart {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <h1>🥖 Lambda</h1>
+            <p>Administración</p>
+        </div>
+        <nav class="sidebar-menu">
+            <a href="dashboard.html" class="menu-item">
+                <span style="margin-right:15px;">📊</span>
+                <span>Dashboard</span>
+            </a>
+            <a href="productos.html" class="menu-item">
+                <span style="margin-right:15px;">🍞</span>
+                <span>Productos</span>
+            </a>
+            <a href="ventas.html" class="menu-item">
+                <span style="margin-right:15px;">💰</span>
+                <span>Ventas</span>
+            </a>
+            <a href="compras.html" class="menu-item active">
+                <span style="margin-right:15px;">📦</span>
+                <span>Compras</span>
+            </a>
+            <a href="reportes.html" class="menu-item">
+                <span style="margin-right:15px;">📈</span>
+                <span>Reportes</span>
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <header class="header">
+            <h2>📦 Gestión de Compras</h2>
+            <button class="btn btn-secondary" onclick="window.location.href='dashboard.html'">
+                ← Dashboard
+            </button>
+        </header>
+
+        <div class="content">
+            <!-- Formulario de nueva compra -->
+            <div class="compra-form-card">
+                <h3>📝 Nueva Compra</h3>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Proveedor *</label>
+                        <input type="text" id="proveedor" class="form-control" 
+                               placeholder="Nombre del proveedor" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Fecha</label>
+                        <input type="date" id="fecha" class="form-control" 
+                               value="<?= date('Y-m-d') ?>" readonly>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Observaciones</label>
+                    <textarea id="observaciones" class="form-control" rows="2" 
+                              placeholder="Notas adicionales (opcional)"></textarea>
+                </div>
+
+                <!-- Selector de productos -->
+                <div class="productos-selector">
+                    <h4>Agregar Productos</h4>
+                    <div class="producto-search">
+                        <input type="text" id="buscarProducto" class="form-control" 
+                               placeholder="🔍 Buscar producto por código o nombre..."
+                               autocomplete="off">
+                        <div id="productoResults" class="producto-results"></div>
+                    </div>
+                </div>
+
+                <!-- Carrito de compra -->
+                <div class="carrito-compra">
+                    <h4>Productos de la Compra</h4>
+                    <div id="carritoCompra">
+                        <div class="empty-cart">
+                            <p>📦 Agregue productos a la compra</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Totales -->
+                <div id="totalesCompra" class="totales-compra" style="display:none;">
+                    <div class="total-line final">
+                        <span>TOTAL:</span>
+                        <span id="totalCompra">$0.00</span>
+                    </div>
+                </div>
+
+                <div style="margin-top:20px;text-align:right;">
+                    <button class="btn btn-secondary" onclick="limpiarFormulario()">
+                        Cancelar
+                    </button>
+                    <button class="btn btn-primary" id="btnRegistrarCompra" 
+                            onclick="registrarCompra()" disabled>
+                        💾 Registrar Compra
+                    </button>
+                </div>
+            </div>
+
+            <!-- Historial de compras -->
+            <div class="historial-compras">
+                <h3>📋 Historial de Compras</h3>
+                <div id="historialCompras">
+                    <p style="text-align:center;color:#999;">Cargando...</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="../../assets/js/compras.js"></script>
+</body>
+</html>

@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reportes - Panadería Lambda</title>
+    <link rel="stylesheet" href="../../assets/css/styles.css">
+    <link rel="stylesheet" href="../../assets/css/reportes.css">
+    <style>
+        body {
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 260px;
+            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+        }
+
+        .sidebar-header {
+            padding: 30px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .sidebar-header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .sidebar-menu {
+            flex: 1;
+            padding: 20px 0;
+            overflow-y: auto;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            color: white;
+            text-decoration: none;
+            transition: background 0.3s;
+        }
+
+        .menu-item:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .menu-item.active {
+            background: rgba(255,255,255,0.2);
+            border-left: 4px solid white;
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .header {
+            background: white;
+            padding: 20px 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+            background: #f5f7fa;
+        }
+
+        .reports-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .tab-btn {
+            padding: 12px 24px;
+            background: none;
+            border: none;
+            color: #666;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab-btn:hover {
+            color: #667eea;
+        }
+
+        .tab-btn.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .filters-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+
+        .filters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .filter-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .results-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .export-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        .totals-section {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .total-item {
+            text-align: center;
+        }
+
+        .total-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .total-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        @media print {
+            .sidebar, .header, .filters-card, .export-buttons, .no-print {
+                display: none !important;
+            }
+            
+            .main-content {
+                width: 100%;
+            }
+            
+            .content {
+                padding: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <h1>🥖 Lambda</h1>
+            <p>Administración</p>
+        </div>
+        <nav class="sidebar-menu">
+            <a href="dashboard.html" class="menu-item">
+                <span style="margin-right:15px;">📊</span>
+                <span>Dashboard</span>
+            </a>
+            <a href="productos.html" class="menu-item">
+                <span style="margin-right:15px;">🍞</span>
+                <span>Productos</span>
+            </a>
+            <a href="ventas.html" class="menu-item">
+                <span style="margin-right:15px;">💰</span>
+                <span>Ventas</span>
+            </a>
+            <a href="compras.html" class="menu-item">
+                <span style="margin-right:15px;">📦</span>
+                <span>Compras</span>
+            </a>
+            <a href="reportes.html" class="menu-item active">
+                <span style="margin-right:15px;">📈</span>
+                <span>Reportes</span>
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <header class="header">
+            <h2>📈 Reportes y Exportación</h2>
+            <button class="btn btn-secondary" onclick="window.location.href='dashboard.html'">
+                ← Volver al Dashboard
+            </button>
+        </header>
+
+        <div class="content">
+            <!-- Tabs -->
+            <div class="reports-tabs">
+                <button class="tab-btn active" onclick="cambiarTab('inventario')">
+                    📦 Inventario Actual
+                </button>
+                <button class="tab-btn" onclick="cambiarTab('ventas-encabezado')">
+                    💰 Ventas (Encabezado)
+                </button>
+                <button class="tab-btn" onclick="cambiarTab('ventas-detalle')">
+                    📋 Ventas (Detalle)
+                </button>
+            </div>
+
+            <!-- Tab: Inventario -->
+            <div id="tab-inventario" class="tab-content active">
+                <div class="filters-card">
+                    <h3>Filtros de Inventario</h3>
+                    <div class="filters-grid">
+                        <div class="form-group">
+                            <label class="form-label">Búsqueda</label>
+                            <input type="text" id="inv-busqueda" class="form-control" 
+                                   placeholder="Código o nombre">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Estado</label>
+                            <select id="inv-estado" class="form-control">
+                                <option value="all">Todos</option>
+                                <option value="1" selected>Solo activos</option>
+                                <option value="0">Solo inactivos</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="filter-actions">
+                        <button class="btn btn-secondary" onclick="limpiarFiltrosInventario()">
+                            Limpiar
+                        </button>
+                        <button class="btn btn-primary" onclick="generarReporteInventario()">
+                            🔍 Generar Reporte
+                        </button>
+                    </div>
+                </div>
+
+                <div id="resultados-inventario" class="results-card" style="display:none;">
+                    <div class="results-header">
+                        <h3>Reporte de Inventario</h3>
+                        <div class="export-buttons no-print">
+                            <button class="btn btn-success" onclick="exportarInventarioCSV()">
+                                📥 Exportar CSV
+                            </button>
+                            <button class="btn btn-primary" onclick="imprimirReporte()">
+                                🖨️ Imprimir
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div id="info-reporte-inventario" class="mb-3"></div>
+                    
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Código</th>
+                                    <th>Nombre</th>
+                                    <th style="text-align:right;">Precio</th>
+                                    <th style="text-align:right;">Existencia</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-inventario"></tbody>
+                        </table>
+                    </div>
+                    
+                    <div id="totales-inventario" class="totals-section"></div>
+                </div>
+            </div>
+
+            <!-- Tab: Ventas Encabezado -->
+            <div id="tab-ventas-encabezado" class="tab-content">
+                <div class="filters-card">
+                    <h3>Filtros de Ventas</h3>
+                    <div class="filters-grid">
+                        <div class="form-group">
+                            <label class="form-label">Fecha Inicio</label>
+                            <input type="date" id="ve-fecha-inicio" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Fecha Fin</label>
+                            <input type="date" id="ve-fecha-fin" class="form-control">
+                        </div>
+                    </div>
+                    <div class="filter-actions">
+                        <button class="btn btn-primary" onclick="generarReporteVentasEncabezado()">
+                            🔍 Generar Reporte
+                        </button>
+                    </div>
+                </div>
+
+                <div id="resultados-ventas-encabezado" class="results-card" style="display:none;">
+                    <div class="results-header">
+                        <h3>Reporte de Ventas (Encabezado)</h3>
+                        <div class="export-buttons no-print">
+                            <button class="btn btn-success" onclick="exportarVentasEncabezadoCSV()">
+                                📥 Exportar CSV
+                            </button>
+                            <button class="btn btn-primary" onclick="imprimirReporte()">
+                                🖨️ Imprimir
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div id="info-reporte-ve" class="mb-3"></div>
+                    
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Folio</th>
+                                    <th>Fecha/Hora</th>
+                                    <th>Cajero</th>
+                                    <th style="text-align:right;">Subtotal</th>
+                                    <th style="text-align:right;">IVA (16%)</th>
+                                    <th style="text-align:right;">Total</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-ventas-encabezado"></tbody>
+                        </table>
+                    </div>
+                    
+                    <div id="totales-ventas-encabezado" class="totals-section"></div>
+                </div>
+            </div>
+
+            <!-- Tab: Ventas Detalle -->
+            <div id="tab-ventas-detalle" class="tab-content">
+                <div class="filters-card">
+                    <h3>Filtros de Ventas (Detalle)</h3>
+                    <div class="filters-grid">
+                        <div class="form-group">
+                            <label class="form-label">Fecha Inicio</label>
+                            <input type="date" id="vd-fecha-inicio" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Fecha Fin</label>
+                            <input type="date" id="vd-fecha-fin" class="form-control">
+                        </div>
+                    </div>
+                    <div class="filter-actions">
+                        <button class="btn btn-primary" onclick="generarReporteVentasDetalle()">
+                            🔍 Generar Reporte
+                        </button>
+                    </div>
+                </div>
+
+                <div id="resultados-ventas-detalle" class="results-card" style="display:none;">
+                    <div class="results-header">
+                        <h3>Detalle de Ventas por Rango</h3>
+                        <div class="export-buttons no-print">
+                            <button class="btn btn-success" onclick="exportarVentasDetalleCSV()">
+                                📥 Exportar CSV
+                            </button>
+                            <button class="btn btn-primary" onclick="imprimirReporte()">
+                                🖨️ Imprimir
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div id="info-reporte-vd" class="mb-3"></div>
+                    
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Folio</th>
+                                    <th>Código</th>
+                                    <th>Nombre</th>
+                                    <th style="text-align:right;">Cantidad</th>
+                                    <th style="text-align:right;">Precio Unit.</th>
+                                    <th style="text-align:right;">Importe</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-ventas-detalle"></tbody>
+                        </table>
+                    </div>
+                    
+                    <div id="totales-ventas-detalle" class="totals-section"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="../../assets/js/reportes.js"></script>
+</body>
+</html>
